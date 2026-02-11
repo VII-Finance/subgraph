@@ -5,7 +5,9 @@
     "prepare:unichain": "mustache config/unichain.json subgraph.template.yaml > subgraph.yaml",
     "codegen": "graph codegen",
     "build": "graph build",
-    "deploy:unichain": "goldsky subgraph deploy vii-uniswap-wrappers-unichain/v0.1.0 --path ."
+    "goldsky:deploy:unichain": "goldsky subgraph deploy vii-uniswap-wrappers-unichain/v0.1.0 --path .",
+    "studio:auth": "graph auth --studio",
+    "studio:deploy:unichain": "graph deploy --studio vii-uniswap-wrappers-unichain"
   },
   "dependencies": {
     "@graphprotocol/graph-cli": "0.93.2",

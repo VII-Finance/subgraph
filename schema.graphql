@@ -5,7 +5,7 @@ enum WrapperType {
 
 # ─── Factory ───────────────────────────────────────────────
 
-type WrapperFactory @entity {
+type WrapperFactory @entity(immutable: false) {
   id: Bytes! # factory address
   type: WrapperType!
   wrapperCount: BigInt!
@@ -14,7 +14,7 @@ type WrapperFactory @entity {
 
 # ─── Wrapper (created by factory, becomes a template data source) ───
 
-type Wrapper @entity {
+type Wrapper @entity(immutable: false) {
   id: Bytes! # wrapper address
   factory: WrapperFactory!
   type: WrapperType!
@@ -42,7 +42,7 @@ type Wrapper @entity {
 
 # ─── Per-tokenId state within a Wrapper ────────────────────
 
-type WrapperTokenId @entity {
+type WrapperTokenId @entity(immutable: false) {
   id: Bytes! # wrapper.concat(tokenId)
   wrapper: Wrapper!
   tokenId: BigInt!
@@ -53,14 +53,14 @@ type WrapperTokenId @entity {
 
 # ─── User account ─────────────────────────────────────────
 
-type Account @entity {
+type Account @entity(immutable: false) {
   id: Bytes! # user address
   balances: [AccountBalance!]! @derivedFrom(field: "account")
 }
 
 # ─── User balance + collateral status per wrapper tokenId ──
 
-type AccountBalance @entity {
+type AccountBalance @entity(immutable: false) {
   id: Bytes! # account.concat(wrapper).concat(tokenId)
   account: Account!
   wrapper: Wrapper!
@@ -71,7 +71,7 @@ type AccountBalance @entity {
 
 # ─── ERC6909 Approval state ───────────────────────────────
 
-type AccountApproval @entity {
+type AccountApproval @entity(immutable: false) {
   id: Bytes! # owner.concat(spender).concat(wrapper).concat(tokenId)
   owner: Account!
   spender: Bytes!
@@ -82,7 +82,7 @@ type AccountApproval @entity {
 
 # ─── ERC6909 Operator state ───────────────────────────────
 
-type AccountOperator @entity {
+type AccountOperator @entity(immutable: false) {
   id: Bytes! # owner.concat(spender).concat(wrapper)
   owner: Account!
   spender: Bytes!
