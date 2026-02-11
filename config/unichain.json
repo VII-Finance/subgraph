@@ -1,0 +1,7 @@
+{
+  "network": "unichain",
+  "v3FactoryAddress": "0x771c785314724ca9a184263eda68706795decf5d",
+  "v3FactoryStartBlock": 39987564,
+  "v4FactoryAddress": "0x770660032876c1d6f61585Ac4B3982A92Bc7f077",
+  "v4FactoryStartBlock": 39987566 
+}

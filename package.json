@@ -1,0 +1,17 @@
+{
+  "name": "vii-subgraph",
+  "version": "0.1.0",
+  "scripts": {
+    "prepare:unichain": "mustache config/unichain.json subgraph.template.yaml > subgraph.yaml",
+    "codegen": "graph codegen",
+    "build": "graph build",
+    "deploy:unichain": "goldsky subgraph deploy vii-uniswap-wrappers-unichain/v0.1.0 --path ."
+  },
+  "dependencies": {
+    "@graphprotocol/graph-cli": "0.93.2",
+    "@graphprotocol/graph-ts": "0.35.1"
+  },
+  "devDependencies": {
+    "mustache": "4.2.0"
+  }
+}

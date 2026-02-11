@@ -1,0 +1,83 @@
+specVersion: 1.0.0
+indexerHints:
+  prune: auto
+schema:
+  file: ./schema.graphql
+dataSources:
+  - kind: ethereum
+    name: UniswapV3WrapperFactory
+    network: {{network}}
+    source:
+      address: "{{v3FactoryAddress}}"
+      abi: UniswapV3WrapperFactory
+      startBlock: {{v3FactoryStartBlock}}
+    mapping:
+      kind: ethereum/events
+      apiVersion: 0.0.7
+      language: wasm/assemblyscript
+      entities:
+        - WrapperFactory
+        - Wrapper
+      abis:
+        - name: UniswapV3WrapperFactory
+          file: ./abis/UniswapV3WrapperFactory.json
+      eventHandlers:
+        - event: UniswapV3WrapperCreated(indexed address,indexed address,indexed address,address,address)
+          handler: handleUniswapV3WrapperCreated
+      file: ./src/v3-factory.ts
+  - kind: ethereum
+    name: UniswapV4WrapperFactory
+    network: {{network}}
+    source:
+      address: "{{v4FactoryAddress}}"
+      abi: UniswapV4WrapperFactory
+      startBlock: {{v4FactoryStartBlock}}
+    mapping:
+      kind: ethereum/events
+      apiVersion: 0.0.7
+      language: wasm/assemblyscript
+      entities:
+        - WrapperFactory
+        - Wrapper
+      abis:
+        - name: UniswapV4WrapperFactory
+          file: ./abis/UniswapV4WrapperFactory.json
+      eventHandlers:
+        - event: UniswapV4WrapperCreated(indexed address,indexed address,indexed bytes32,address,address,(address,address,uint24,int24,address))
+          handler: handleUniswapV4WrapperCreated
+      file: ./src/v4-factory.ts
+templates:
+  - kind: ethereum
+    name: Wrapper
+    network: {{network}}
+    source:
+      abi: Wrapper
+    mapping:
+      kind: ethereum/events
+      apiVersion: 0.0.7
+      language: wasm/assemblyscript
+      entities:
+        - WrapperTokenId
+        - Account
+        - AccountBalance
+        - AccountApproval
+        - AccountOperator
+        - WrapEvent
+        - UnwrapEvent
+        - TransferEvent
+        - CollateralEvent
+        - ApprovalEvent
+        - OperatorEvent
+      abis:
+        - name: Wrapper
+          file: ./abis/Wrapper.json
+      eventHandlers:
+        - event: Transfer(address,indexed address,indexed address,indexed uint256,uint256)
+          handler: handleTransfer
+        - event: Approval(indexed address,indexed address,indexed uint256,uint256)
+          handler: handleApproval
+        - event: OperatorSet(indexed address,indexed address,bool)
+          handler: handleOperatorSet
+        - event: TokenIdEnabled(indexed address,indexed uint256,bool)
+          handler: handleTokenIdEnabled
+      file: ./src/wrapper.ts

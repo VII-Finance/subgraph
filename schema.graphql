@@ -1,0 +1,162 @@
+enum WrapperType {
+  V3
+  V4
+}
+
+# ─── Factory ───────────────────────────────────────────────
+
+type WrapperFactory @entity {
+  id: Bytes! # factory address
+  type: WrapperType!
+  wrapperCount: BigInt!
+  wrappers: [Wrapper!]! @derivedFrom(field: "factory")
+}
+
+# ─── Wrapper (created by factory, becomes a template data source) ───
+
+type Wrapper @entity {
+  id: Bytes! # wrapper address
+  factory: WrapperFactory!
+  type: WrapperType!
+  fixedRateOracle: Bytes!
+  oracle: Bytes!
+  unitOfAccount: Bytes!
+
+  # V3-specific
+  poolAddress: Bytes
+
+  # V4-specific
+  poolId: Bytes
+  currency0: Bytes
+  currency1: Bytes
+  fee: Int
+  tickSpacing: Int
+  hooks: Bytes
+
+  createdAtBlock: BigInt!
+  createdAtTimestamp: BigInt!
+  createdAtTx: Bytes!
+
+  tokenIds: [WrapperTokenId!]! @derivedFrom(field: "wrapper")
+}
+
+# ─── Per-tokenId state within a Wrapper ────────────────────
+
+type WrapperTokenId @entity {
+  id: Bytes! # wrapper.concat(tokenId)
+  wrapper: Wrapper!
+  tokenId: BigInt!
+  totalSupply: BigInt!
+  holderCount: BigInt!
+  balances: [AccountBalance!]! @derivedFrom(field: "wrapperTokenId")
+}
+
+# ─── User account ─────────────────────────────────────────
+
+type Account @entity {
+  id: Bytes! # user address
+  balances: [AccountBalance!]! @derivedFrom(field: "account")
+}
+
+# ─── User balance + collateral status per wrapper tokenId ──
+
+type AccountBalance @entity {
+  id: Bytes! # account.concat(wrapper).concat(tokenId)
+  account: Account!
+  wrapper: Wrapper!
+  wrapperTokenId: WrapperTokenId!
+  balance: BigInt!
+  isCollateralEnabled: Boolean!
+}
+
+# ─── ERC6909 Approval state ───────────────────────────────
+
+type AccountApproval @entity {
+  id: Bytes! # owner.concat(spender).concat(wrapper).concat(tokenId)
+  owner: Account!
+  spender: Bytes!
+  wrapper: Wrapper!
+  tokenId: BigInt!
+  amount: BigInt!
+}
+
+# ─── ERC6909 Operator state ───────────────────────────────
+
+type AccountOperator @entity {
+  id: Bytes! # owner.concat(spender).concat(wrapper)
+  owner: Account!
+  spender: Bytes!
+  wrapper: Wrapper!
+  approved: Boolean!
+}
+
+# ─── Immutable Event Records ──────────────────────────────
+
+type WrapEvent @entity(immutable: true) {
+  id: Bytes! # txHash.concatI32(logIndex)
+  wrapper: Wrapper!
+  tokenId: BigInt!
+  to: Bytes!
+  amount: BigInt!
+  blockNumber: BigInt!
+  timestamp: BigInt!
+  txHash: Bytes!
+}
+
+type UnwrapEvent @entity(immutable: true) {
+  id: Bytes!
+  wrapper: Wrapper!
+  tokenId: BigInt!
+  from: Bytes!
+  amount: BigInt!
+  blockNumber: BigInt!
+  timestamp: BigInt!
+  txHash: Bytes!
+}
+
+type TransferEvent @entity(immutable: true) {
+  id: Bytes!
+  wrapper: Wrapper!
+  tokenId: BigInt!
+  caller: Bytes!
+  from: Bytes!
+  to: Bytes!
+  amount: BigInt!
+  blockNumber: BigInt!
+  timestamp: BigInt!
+  txHash: Bytes!
+}
+
+type CollateralEvent @entity(immutable: true) {
+  id: Bytes!
+  wrapper: Wrapper!
+  owner: Bytes!
+  tokenId: BigInt!
+  enabled: Boolean!
+  blockNumber: BigInt!
+  timestamp: BigInt!
+  txHash: Bytes!
+}
+
+type ApprovalEvent @entity(immutable: true) {
+  id: Bytes!
+  wrapper: Wrapper!
+  owner: Bytes!
+  spender: Bytes!
+  tokenId: BigInt!
+  amount: BigInt!
+  blockNumber: BigInt!
+  timestamp: BigInt!
+  txHash: Bytes!
+}
+
+type OperatorEvent @entity(immutable: true) {
+  id: Bytes!
+  wrapper: Wrapper!
+  owner: Bytes!
+  spender: Bytes!
+  approved: Boolean!
+  blockNumber: BigInt!
+  timestamp: BigInt!
+  txHash: Bytes!
+}
