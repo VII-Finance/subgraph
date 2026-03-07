@@ -1,7 +1,3 @@
-//Account balances should take into account subAccounts as well
-//just one call for account should give wrapper balances for each subAccount as well
-//So each Account balance will also have subAccountId as well 
-//the id would be the address without the subAccountId considered
 
 # VII Finance Subgraph
 
