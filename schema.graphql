@@ -51,10 +51,19 @@ type WrapperTokenId @entity(immutable: false) {
   balances: [AccountBalance!]! @derivedFrom(field: "wrapperTokenId")
 }
 
+# ─── Owner (groups all 256 sub-accounts by shared address prefix) ─────────────
+
+type Owner @entity(immutable: false) {
+  id: Bytes! # top 19 bytes of address (address >> 8 bits)
+  accounts: [Account!]! @derivedFrom(field: "owner")
+}
+
 # ─── User account ─────────────────────────────────────────
 
 type Account @entity(immutable: false) {
-  id: Bytes! # user address
+  id: Bytes! # full 20-byte user address
+  owner: Owner! # the 19-byte prefix group this sub-account belongs to
+  subAccountId: Int! # bottom byte of address (0–255)
   balances: [AccountBalance!]! @derivedFrom(field: "account")
 }
 

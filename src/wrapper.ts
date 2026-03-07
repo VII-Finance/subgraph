@@ -6,6 +6,7 @@ import {
 } from "../generated/templates/Wrapper/Wrapper"
 import {
   WrapperTokenId,
+  Owner,
   Account,
   AccountBalance,
   AccountApproval,
@@ -39,10 +40,24 @@ function getAccountBalanceId(account: Bytes, wrapper: Bytes, tokenId: BigInt): B
   return account.concat(wrapper).concat(bigIntToBytes(tokenId))
 }
 
+function getOrCreateOwner(account: Address): Owner {
+  // The address prefix is the top 19 bytes (bottom byte is the sub-account ID)
+  let prefix = Bytes.fromUint8Array((account as Bytes).slice(0, 19))
+  let owner = Owner.load(prefix)
+  if (owner == null) {
+    owner = new Owner(prefix)
+    owner.save()
+  }
+  return owner
+}
+
 function getOrCreateAccount(address: Address): Account {
   let account = Account.load(address)
   if (account == null) {
     account = new Account(address)
+    let owner = getOrCreateOwner(address)
+    account.owner = owner.id
+    account.subAccountId = (address as Bytes)[19]
     account.save()
   }
   return account

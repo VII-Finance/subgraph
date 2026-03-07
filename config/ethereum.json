@@ -1,0 +1,7 @@
+{
+  "network": "mainnet",
+  "v3FactoryAddress": "0x771c785314724ca9a184263eda68706795decf5d",
+  "v3FactoryStartBlock": 24589014,
+  "v4FactoryAddress": "0x77774abb84eeabae05ce00d8a1b83dfc6e93f777",
+  "v4FactoryStartBlock": 24589014 
+}
